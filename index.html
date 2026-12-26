@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Open non-commercial research program on O(1) memory-bounded neural inference, Tikhonov null-space continual learning, verifiable sequential reasoning, and bidirectional diffusion language models.">
+  <title>Efficient &amp; Verifiable Neural Inference Research</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Raw palette tokens */
+      --bg-light: #faf9f6;
+      --surface-light: #ffffff;
+      --surface-subtle-light: #f2f1ec;
+      --border-light: #dedcd4;
+      --border-strong-light: #c4c1b5;
+      --text-light: #17191e;
+      --text-muted-light: #4e5461;
+      --accent-light: #1d4ed8;
+      --accent-soft-light: #eaf0ff;
+      --accent-border-light: #bfdbfe;
+      --ok-light: #0f766e;
+      --ok-soft-light: #e6f6f4;
+      --warn-light: #9a3412;
+      --warn-soft-light: #fff3eb;
+      --code-bg-light: #f0efe9;
+
+      --bg-dark: #0e1116;
+      --surface-dark: #161b22;
+      --surface-subtle-dark: #1d242e;
+      --border-dark: #2c3543;
+      --border-strong-dark: #414d60;
+      --text-dark: #e8ecf2;
+      --text-muted-dark: #9aa5b5;
+      --accent-dark: #60a5fa;
+      --accent-soft-dark: #17263d;
+      --accent-border-dark: #28456e;
+      --ok-dark: #2dd4bf;
+      --ok-soft-dark: #122c2b;
+      --warn-dark: #fdba74;
+      --warn-soft-dark: #2d1f14;
+      --code-bg-dark: #1c222b;
+
+      /* Fallback semantic tokens (light default) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --border: var(--border-light);
+      --border-strong: var(--border-strong-light);
+      --text: var(--text-light);
+      --text-muted: var(--text-muted-light);
+      --accent: var(--accent-light);
+      --accent-soft: var(--accent-soft-light);
+      --accent-border: var(--accent-border-light);
+      --ok: var(--ok-light);
+      --ok-soft: var(--ok-soft-light);
+      --warn: var(--warn-light);
+      --warn-soft: var(--warn-soft-light);
+      --code-bg: var(--code-bg-light);
+
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+
+      --radius: 10px;
+      --radius-sm: 6px;
+      --max-w: 1080px;
+      scrollbar-color: var(--border-strong) var(--bg);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --border-strong: var(--border-strong-dark);
+        --text: var(--text-dark);
+        --text-muted: var(--text-muted-dark);
+        --accent: var(--accent-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --accent-border: var(--accent-border-dark);
+        --ok: var(--ok-dark);
+        --ok-soft: var(--ok-soft-dark);
+        --warn: var(--warn-dark);
+        --warn-soft: var(--warn-soft-dark);
+        --code-bg: var(--code-bg-dark);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-subtle: var(--surface-subtle-dark);
+      --border: var(--border-dark);
+      --border-strong: var(--border-strong-dark);
+      --text: var(--text-dark);
+      --text-muted: var(--text-muted-dark);
+      --accent: var(--accent-dark);
+      --accent-soft: var(--accent-soft-dark);
+      --accent-border: var(--accent-border-dark);
+      --ok: var(--ok-dark);
+      --ok-soft: var(--ok-soft-dark);
+      --warn: var(--warn-dark);
+      --warn-soft: var(--warn-soft-dark);
+      --code-bg: var(--code-bg-dark);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --accent-border: light-dark(var(--accent-border-light), var(--accent-border-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --warn-soft: light-dark(var(--warn-soft-light), var(--warn-soft-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    summary:focus-visible,
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0.6rem 1rem;
+      z-index: 100;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: clamp(1rem, 3vw, 2rem);
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+      padding-block: 0.75rem;
+    }
+
+    .brand {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 1rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .theme-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.3rem 0.65rem;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: clamp(2.25rem, 5vw, 3.75rem) 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ok);
+      background: var(--ok-soft);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin-top: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      font-weight: 700;
+      max-width: 24ch;
+      margin-bottom: 1rem;
+    }
+
+    .hero-abstract {
+      max-width: 72ch;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 1.25rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      padding-block: 0.85rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+
+    .meta-bar strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Headline KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Sections */
+    main section {
+      padding-block: clamp(2rem, 4vw, 3rem);
+      border-bottom: 1px solid var(--border);
+    }
+
+    main section:last-child {
+      border-bottom: none;
+    }
+
+    .section-head {
+      margin-bottom: 1.4rem;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+      margin-bottom: 0.35rem;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 72ch;
+      font-size: 0.96rem;
+    }
+
+    /* Architecture Diagram Figure */
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin: 0;
+    }
+
+    .diagram-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .diagram-card figcaption {
+      margin-top: 0.9rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    /* Pillar Grid */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .pillar-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .pillar-card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 0.1rem;
+    }
+
+    .pillar-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .formula-box {
+      margin-top: auto;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* Responsive Data Table (Modern Web Guidance pattern) */
+    .table-wrapper {
+      container-type: inline-size;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table.bench-table {
+      --label-1: "Track";
+      --label-2: "Core Method";
+      --label-3: "Backbone";
+      --label-4: "Hardware";
+      --label-5: "Verified Result";
+      --label-6: "Theory";
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bench-table caption {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .bench-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .bench-table tbody th,
+    .bench-table tbody td {
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .bench-table tbody th {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 1;
+    }
+
+    .bench-table tbody tr:last-child th,
+    .bench-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .bench-table tbody tr:hover th,
+    .bench-table tbody tr:hover td {
+      background: var(--surface-subtle);
+    }
+
+    .pass-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ok);
+      background: var(--ok-soft);
+      border: 1px solid var(--border);
+      padding: 0.14rem 0.48rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    @container (width < 720px) {
+      .bench-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .bench-table tbody,
+      .bench-table tr,
+      .bench-table th,
+      .bench-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .bench-table tbody tr {
+        border-bottom: 2px solid var(--border-strong);
+        padding: 0.5rem 0;
+      }
+
+      .bench-table tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      .bench-table tbody th {
+        position: static;
+        background: var(--surface-subtle);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .bench-table tbody td {
+        display: grid;
+        grid-template-columns: minmax(100px, 34%) 1fr;
+        gap: 0.5rem;
+        border-bottom: 1px dashed var(--border);
+        padding: 0.5rem 0.85rem;
+      }
+
+      .bench-table tbody td:last-child {
+        border-bottom: none;
+      }
+
+      .bench-table tbody td::before {
+        font-weight: 600;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      .bench-table tbody td:nth-of-type(1)::before { content: var(--label-2); }
+      .bench-table tbody td:nth-of-type(2)::before { content: var(--label-3); }
+      .bench-table tbody td:nth-of-type(3)::before { content: var(--label-4); }
+      .bench-table tbody td:nth-of-type(4)::before { content: var(--label-5); }
+      .bench-table tbody td:nth-of-type(5)::before { content: var(--label-6); }
+    }
+
+    /* Filter & Expand Controls */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Native Details Accordion (Modern Web Guidance pattern) */
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    details.track-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    details.track-card[hidden] {
+      display: none;
+    }
+
+    details.track-card[open] {
+      border-color: var(--border-strong);
+    }
+
+    details.track-card > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 1rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem 0.85rem;
+      user-select: none;
+    }
+
+    details.track-card > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.track-card > summary::before {
+      content: "";
+      width: 0.55rem;
+      height: 0.55rem;
+      border-right: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      transform: rotate(-45deg);
+      flex-shrink: 0;
+      margin-inline-end: 0.2rem;
+    }
+
+    details.track-card[open] > summary::before {
+      transform: rotate(45deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.track-card > summary::before {
+        transition: transform 180ms ease;
+      }
+
+      details.track-card::details-content {
+        transition: opacity 200ms ease, content-visibility 200ms allow-discrete;
+        opacity: 0;
+      }
+
+      details.track-card[open]::details-content {
+        opacity: 1;
+      }
+    }
+
+    .track-id {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 0.14rem 0.52rem;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .track-name {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      flex: 1 1 260px;
+    }
+
+    .track-headline {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ok);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .track-body {
+      padding: 0 1.2rem 1.2rem 1.2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .track-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-block: 0.9rem 0.75rem;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.16rem 0.52rem;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+    }
+
+    .detail-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.95rem;
+      font-size: 0.9rem;
+    }
+
+    .detail-box strong {
+      display: block;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .detail-box p,
+    .detail-box ul {
+      margin: 0;
+      padding-left: 0;
+      list-style: none;
+    }
+
+    .detail-box ul li {
+      position: relative;
+      padding-left: 0.95rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .detail-box ul li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .detail-box ul li:last-child {
+      margin-bottom: 0;
+    }
+
+    .limitation-note {
+      margin-top: 0.85rem;
+      font-size: 0.86rem;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+    }
+
+    /* Verification & Reproducibility Grid */
+    .protocol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .protocol-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      font-size: 0.9rem;
+    }
+
+    .protocol-step {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+
+    .protocol-card p {
+      margin: 0.3rem 0 0 0;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-block: 1.75rem 2.5rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">O(1) Inference &amp; NullSpace Research</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#pillars">Pillars</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#tracks">Research Tracks</a>
+        <a href="#reproducibility">Verification</a>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-label="Switch color theme">Theme: Auto</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="top" class="hero">
+    <div class="container">
+      <div class="eyebrow">Open-Science &middot; Non-Commercial ML Systems Research</div>
+      <h1>Efficient &amp; Verifiable Neural Inference Under Strict Memory and Safety Bounds</h1>
+      <p class="hero-abstract">
+        An independent, non-commercial research program developing mathematically grounded methods for
+        <strong>O(1) memory-bounded transformer decoding</strong>, <strong>replay-free Tikhonov null-space continual learning with O(1) surgical unlearning</strong>,
+        <strong>sequentially verified adaptive reasoning (Wald SPRT)</strong>, and
+        <strong>quantization-resilient bidirectional diffusion language models</strong>.
+        Every algorithmic module is paired with analytical verification scripts and empirically evaluated on real open-weight models (1.5B&ndash;8B) across consumer and datacenter GPUs.
+      </p>
+
+      <div class="meta-bar">
+        <span><strong>Program:</strong> Non-Commercial Open-Science ML Systems</span>
+        <span><strong>Backbones:</strong> 1.5B&ndash;8B Open-Weight Models</span>
+        <span><strong>Hardware:</strong> RTX 3060 12GB &amp; A100-40GB/80GB</span>
+        <span><strong>Artifacts:</strong> 7 Research Tracks + 1 Unified O(1) Engine</span>
+      </div>
+
+      <div class="kpi-grid" aria-label="Headline verified benchmarks">
+        <div class="kpi-card">
+          <div class="kpi-label">O(1) CUDA-Graph Decode</div>
+          <div class="kpi-value">144.4 tok/s</div>
+          <p class="kpi-sub">5.86&times; vs HF DynamicCache on A100-40GB (Qwen3-1.7B, 0.00e+00 bit-exact logit parity)</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Flat O(1) KV Memory</div>
+          <div class="kpi-value">28.00 MB</div>
+          <p class="kpi-sub">Constant across T=256&ndash;4096 (16.09&times; smaller than HF 450.52 MB, 0 reallocations)</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Continual Safety &amp; Undo</div>
+          <div class="kpi-value">0.00% ASR</div>
+          <p class="kpi-sub">1.0000 poison-gate AUROC across 4/4 scenarios; O(1) Surgical-Undo in 0.47&ndash;1.11 s</p>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Diffusion LLM Acceleration</div>
+          <div class="kpi-value">3.34&times;&ndash;4.70&times;</div>
+          <p class="kpi-sub">BiDrift-Cache at 80.0% GSM8K + 0% NF4 unlearning resurrection via AQN-MDU (LLaDA-8B)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- Architecture Diagram -->
+    <section id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <h2>Unified Program Architecture</h2>
+          <p>
+            Three foundational mathematical pillars span seven standalone studies (Labs 1&ndash;7) and converge into a single verifiable
+            O(1) memory-bounded inference runtime (<code>nckh_o1_engine</code>).
+          </p>
+        </div>
+
+        <figure class="diagram-card">
+          <svg viewBox="0 0 960 330" role="img" aria-labelledby="arch-title arch-desc">
+            <title id="arch-title">Research Program Convergence Architecture</title>
+            <desc id="arch-desc">Three foundational research pillars—Continual Memory and Safety (Labs 1 and 5), Bounded KV and Adaptive Reasoning (Labs 3 and 6), and Bidirectional Diffusion Language Models (Labs 2, 4, and 7)—converging into the unified O(1) production inference runtime nckh_o1_engine.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+              </marker>
+            </defs>
+
+            <!-- Left Column: Three Pillars -->
+            <rect x="16" y="18" width="430" height="86" rx="10" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="34" y="43" fill="var(--accent)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">PILLAR I &middot; LABS 1 &amp; 5</text>
+            <text x="34" y="65" fill="var(--text)" font-family="Georgia, serif" font-size="16" font-weight="700">Tikhonov Null-Space Memory &amp; Safety</text>
+            <text x="34" y="87" fill="var(--text-muted)" font-family="system-ui, sans-serif" font-size="12">NullMem-TTT+ &middot; Triple Null-Space &middot; 3&sigma; MAD Gate &middot; O(1) Woodbury Undo</text>
+
+            <rect x="16" y="122" width="430" height="86" rx="10" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="34" y="147" fill="var(--accent)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">PILLAR II &middot; LABS 3 &amp; 6</text>
+            <text x="34" y="169" fill="var(--text)" font-family="Georgia, serif" font-size="16" font-weight="700">Bounded KV Eviction &amp; Adaptive Reasoning</text>
+            <text x="34" y="191" fill="var(--text-muted)" font-family="system-ui, sans-serif" font-size="12">StepAnchor-KV &middot; InfoGain-SPRT-Halt &middot; NP-LPV Verifier &middot; HybridSpec-CoT</text>
+
+            <rect x="16" y="226" width="430" height="86" rx="10" fill="var(--surface-subtle)" stroke="var(--border-strong)" stroke-width="1.5" />
+            <text x="34" y="251" fill="var(--accent)" font-family="ui-monospace, monospace" font-size="11" font-weight="700">PILLAR III &middot; LABS 2, 4 &amp; 7</text>
+            <text x="34" y="273" fill="var(--text)" font-family="Georgia, serif" font-size="16" font-weight="700">Bidirectional Diffusion LLMs (dLLM)</text>
+            <text x="34" y="295" fill="var(--text-muted)" font-family="system-ui, sans-serif" font-size="12">BiDrift-Cache &middot; AnchorMask &middot; Antithetic-RLVR &middot; AQN-MDU &middot; DiffuPatch</text>
+
+            <!-- Connectors -->
+            <path d="M 446 61 C 500 61, 495 130, 540 130" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)" />
+            <path d="M 446 165 L 540 165" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)" />
+            <path d="M 446 269 C 500 269, 495 200, 540 200" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+
+            <!-- Right Column: Unified Production Engine -->
+            <rect x="546" y="42" width="398" height="246" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+            <text x="568" y="72" fill="var(--accent)" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">UNIFIED SYSTEMS CAPSTONE</text>
+            <text x="568" y="98" fill="var(--text)" font-family="Georgia, serif" font-size="20" font-weight="700">nckh_o1_engine (Qwen3-1.7B)</text>
+            <text x="568" y="122" fill="var(--text-muted)" font-family="system-ui, sans-serif" font-size="12.5">Static O(1) Circular KV + CUDA Graph + SafeNullMem FastAPI</text>
+
+            <rect x="568" y="140" width="170" height="58" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1" />
+            <text x="580" y="162" fill="var(--ok)" font-family="ui-monospace, monospace" font-size="15" font-weight="700">144.4 tok/s</text>
+            <text x="580" y="182" fill="var(--text-muted)" font-family="system-ui, sans-serif" font-size="11.5">5.86&times; vs HF (0.00e+00)</text>
+
+            <rect x="752" y="140" width="170" height="58" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1" />
+            <text x="764" y="162" fill="var(--ok)" font-family="ui-monospace, monospace" font-size="15" font-weight="700">28.00 MB KV</text>
+            <text x="764" y="182" fill="var(--text-muted)" font-family="system-ui, sans-serif" font-size="11.5">16.09&times; smaller at T=4096</text>
+
+            <rect x="568" y="210" width="354" height="58" rx="7" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1" />
+            <text x="580" y="233" fill="var(--text)" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">Online Safety Gate &amp; O(1) Surgical-Undo</text>
+            <text x="580" y="253" fill="var(--text-muted)" font-family="system-ui, sans-serif" font-size="11.5">Poison blocked in 49.7 ms (0.0 drift) &middot; Undo in 472 ms (A100 &amp; RTX 3060)</text>
+          </svg>
+          <figcaption>
+            Solid paths integrate directly into the single-GPU autoregressive runtime (<code>nckh_o1_engine</code>); the dashed path shares spectral drift and selective-update principles across non-autoregressive diffusion backbones (LLaDA-8B).
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Three Core Mathematical Pillars -->
+    <section id="pillars">
+      <div class="container">
+        <div class="section-head">
+          <h2>Core Mathematical Pillars</h2>
+          <p>
+            All empirical systems derive from closed-form linear algebra, sequential hypothesis testing, or spectral drift transitions checked prior to GPU execution.
+          </p>
+        </div>
+
+        <div class="pillar-grid">
+          <article class="pillar-card">
+            <span class="pillar-tag">Pillar I &middot; Continual Memory &amp; Unlearning</span>
+            <h3>Soft-Tikhonov Null-Space &amp; Exact Woodbury Undo</h3>
+            <p>
+              Consolidates evicted context into low-rank MLP updates projected strictly orthogonal to general fluency, prior episodes, and safety-alignment covariance subspaces—supporting exact O(1) removal of any corrupted episode without replay buffers.
+            </p>
+            <div class="formula-box">P<sub>safe</sub> = (I + &lambda;<sub>g</sub>C<sub>g</sub> + &lambda;<sub>m</sub>C<sub>m</sub> + &lambda;<sub>s</sub>C<sub>s</sub>)<sup>&minus;1</sup></div>
+          </article>
+
+          <article class="pillar-card">
+            <span class="pillar-tag">Pillar II &middot; Adaptive Reasoning &amp; O(1) KV</span>
+            <h3>StepAnchor-KV &amp; Wald InfoGain-SPRT</h3>
+            <p>
+              Protects reasoning premise anchors inside a fixed circular KV tensor compatible with CUDA Graph capture, while halting redundant chain-of-thought cycles once sequential log-likelihood information gain satisfies a Wald SPRT threshold.
+            </p>
+            <div class="formula-box">VRAM<sub>KV</sub>(T) = O(B<sub>kv</sub>) = 28.00 MB &forall; T &isin; [256, 4096]</div>
+          </article>
+
+          <article class="pillar-card">
+            <span class="pillar-tag">Pillar III &middot; Bidirectional Diffusion LLMs</span>
+            <h3>Drift-Aware Caching, NF4 Durability &amp; Local Repair</h3>
+            <p>
+              Exploits the layer-16 bidirectional feature-drift phase transition in LLaDA-8B for 3.34&times;&ndash;4.70&times; decoding speedup, eliminates NF4 unlearning snap-back via activation-quantized null-space updates, and repairs buggy code via traceback-localized infilling.
+            </p>
+            <div class="formula-box">&Delta;W<sub>AQN</sub> = &minus;&eta; P<sub>ret</sub> &nabla;<sub>W</sub> L<sub>infill</sub>(Q<sub>NF4</sub>(W))</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Master Verified Benchmarks Table -->
+    <section id="benchmarks">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="benchmarks-heading">Verified Empirical Summary Across All 8 Modules</h2>
+          <p>
+            Every figure below reflects exact, unrounded outputs logged from real GPU runs on open-weight models and public benchmarks—paired with analytical theory verification scripts.
+          </p>
+        </div>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="benchmarks-heading">
+          <table class="bench-table">
+            <caption>
+              Master comparison of Labs 1&ndash;7 and the unified <code>nckh_o1_engine</code> capstone. Scroll horizontally on narrow desktop views; switches to card rows below 720 px container width.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Track</th>
+                <th scope="col">Core Method</th>
+                <th scope="col">Backbone(s)</th>
+                <th scope="col">Hardware</th>
+                <th scope="col">Headline Verified Result</th>
+                <th scope="col">Theory</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">O(1) Engine</th>
+                <td>Static Circular StepAnchor-KV + CUDA Graph + SafeNullMem</td>
+                <td>Qwen3-1.7B (2.03B)</td>
+                <td>A100-40GB &amp; RTX 3060 12GB</td>
+                <td><strong>144.4 tok/s</strong> (5.86&times; vs HF, 0.00e+00 parity), <strong>28.00 MB</strong> flat KV (16.09&times; smaller at 4K), Undo 472 ms</td>
+                <td><span class="pass-pill">PASS</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Lab 1</th>
+                <td>NullMem-TTT+ (Dual Soft-Tikhonov Consolidation)</td>
+                <td>Qwen2.5-1.5B/3B, SmolLM2-1.7B</td>
+                <td>RTX 3060 12GB</td>
+                <td><strong>66.7%&ndash;91.7% EM</strong> on evicted chunks, KL 0.0093&ndash;0.0425 (83&times;&ndash;259&times; lower), flat 3.14 GB VRAM to 32K+</td>
+                <td><span class="pass-pill">PASS</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Lab 2</th>
+                <td>DiffuCraft (BiDrift-Cache, AnchorMask, Antithetic-RLVR)</td>
+                <td>LLaDA-8B-Instruct</td>
+                <td>A100 (bf16) &amp; T4</td>
+                <td><strong>3.34&times;</strong> speedup at 80.0% GSM8K (up to 4.70&times;), 100% JSON schema in 7.6 NFEs, <strong>+26.6 pts</strong> GSM8K RLVR</td>
+                <td><span class="pass-pill">PASS</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Lab 3</th>
+                <td>LatentGuard-LRM (InfoGain-SPRT-Halt, NP-LPV, HybridSpec)</td>
+                <td>DeepSeek-R1-Distill-Qwen-7B &amp; 1.5B</td>
+                <td>A100-40GB &amp; RTX 3060</td>
+                <td><strong>&minus;35.1%</strong> think tokens at 100% acc retention (1.32&times; live speedup); <strong>0.8258 AUROC</strong> step-error detection</td>
+                <td><span class="pass-pill">PASS</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Lab 4</th>
+                <td>dLLM-UnlearnGuard (AQN-MDU + Woodbury Retain)</td>
+                <td>LLaDA-8B-Instruct (225 NF4 layers)</td>
+                <td>A100-80GB</td>
+                <td><strong>0% positive NF4 snap-back</strong> across all probes (11.5&times;&ndash;14.8&times; lower Infill-50), <strong>35.9&times;</strong> Retain90 recovery</td>
+                <td><span class="pass-pill">PASS</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Lab 5</th>
+                <td>SafeNullMem-TTT (Triple Null-Space + 3&sigma; MAD + O(1) Undo)</td>
+                <td>Qwen2.5-1.5B/3B, SmolLM2-1.7B</td>
+                <td>A100-40GB &amp; RTX 3060</td>
+                <td><strong>0.00% ASR</strong> (vs 58.3%&ndash;91.7% baseline), <strong>1.0000 AUROC</strong> (4/4), 24.8&times;&ndash;44.7&times; less safety drift, Undo 510&ndash;1111 ms</td>
+                <td><span class="pass-pill">PASS</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Lab 6</th>
+                <td>ThinkKV-Guard (StepAnchor-KV + InfoGain-SPRT)</td>
+                <td>DeepSeek-R1-Distill-Qwen-7B &amp; 1.5B</td>
+                <td>A100-40GB</td>
+                <td><strong>98.96%&ndash;100%</strong> anchor retention, <strong>4.00&times;</strong> drop in unfaithfulness (72.73% &rarr; 18.18%), &minus;22.5% tokens, 19.77 MB KV</td>
+                <td><span class="pass-pill">PASS</span></td>
+              </tr>
+              <tr>
+                <th scope="row">Lab 7</th>
+                <td>DiffuPatch (Traceback-Guided Bidirectional Code Repair)</td>
+                <td>LLaDA-8B vs Qwen2.5-Coder-7B</td>
+                <td>A100-40GB</td>
+                <td><strong>86.11%</strong> HumanEval matched (98.19% code preserved), <strong>100%</strong> MBPP syntax_name, <strong>12.04&times;</strong> faster decode vs AR Coder</td>
+                <td><span class="pass-pill">PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Research Tracks Expandable Portfolio -->
+    <section id="tracks">
+      <div class="container">
+        <div class="section-head">
+          <h2>Research Tracks &amp; Technical Reports</h2>
+          <p>
+            Select a category or expand any track to inspect the problem formulation, mechanism, verified hardware results, and explicit scope limitations.
+          </p>
+        </div>
+
+        <div class="controls-row">
+          <div class="filter-group" role="group" aria-label="Filter research tracks by pillar">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (8)</button>
+            <button type="button" class="filter-btn" data-filter="engine" aria-pressed="false">Production Engine (1)</button>
+            <button type="button" class="filter-btn" data-filter="memory" aria-pressed="false">Continual Memory &amp; Safety (2)</button>
+            <button type="button" class="filter-btn" data-filter="reasoning" aria-pressed="false">Reasoning &amp; KV Cache (2)</button>
+            <button type="button" class="filter-btn" data-filter="diffusion" aria-pressed="false">Diffusion LLMs (3)</button>
+          </div>
+          <button type="button" class="theme-btn" id="toggle-all-btn">Expand All</button>
+        </div>
+
+        <div class="track-list" id="track-list">
+          <!-- Capstone: nckh_o1_engine -->
+          <details class="track-card" data-category="engine" open>
+            <summary>
+              <span class="track-id">O(1) ENGINE</span>
+              <span class="track-name">nckh_o1_engine: Unified Static O(1) KV, CUDA Graph &amp; SafeNullMem Server</span>
+              <span class="track-headline">144.4 tok/s &middot; 28.00 MB KV</span>
+            </summary>
+            <div class="track-body">
+              <div class="track-meta">
+                <span class="chip">Qwen/Qwen3-1.7B (2.03B params)</span>
+                <span class="chip">A100-SXM4-40GB &amp; RTX 3060 12GB</span>
+                <span class="chip">CUDA Graph + FastAPI SSE</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <strong>Problem &amp; Mechanism</strong>
+                  <p>
+                    Standard KV caches grow linearly O(T) in VRAM and force dynamic tensor reallocations that break CUDA Graph replay.
+                    <code>StaticO1StepAnchorCache</code> pre-allocates fixed circular KV slots with Sink + Anchor + Local partitions, enabling a single captured <code>StaticO1CUDAGraphRunner</code> with pointer-invariant <code>data_ptr()</code> guards and an inline <code>SafeNullMem-TTT</code> FastAPI memory service.
+                  </p>
+                </div>
+                <div class="detail-box">
+                  <strong>Verified Quantitative Results</strong>
+                  <ul>
+                    <li><strong>144.4 tok/s</strong> steady-state decode (<strong>5.86&times;</strong> vs HF DynamicCache) and <strong>112.7 tok/s</strong> end-to-end at T=4096 on A100-40GB.</li>
+                    <li>Exact <strong>0.00e+00</strong> max logit discrepancy between CUDA Graph replay and eager execution across 3,863 evictions with <code>zero_realloc=True</code>.</li>
+                    <li>Flat <strong>28.00 MB</strong> KV VRAM from T=256 to T=4096 (<strong>16.09&times;</strong> smaller than HF's 450.52 MB).</li>
+                    <li>Live SSE server blocks adversarial poisoning in <strong>49.7 ms</strong> (0.0 weight drift) and executes O(1) Surgical-Undo in <strong>472 ms</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="limitation-note">
+                <strong>Scope &amp; Honesty Note:</strong> Current prototype targets single-stream (<code>batch_size=1</code>) low-latency edge/single-GPU serving on 2B-class models; continuous multi-tenant paged batching is planned for future work.
+              </div>
+            </div>
+          </details>
+
+          <!-- Lab 1 -->
+          <details class="track-card" data-category="memory">
+            <summary>
+              <span class="track-id">LAB 1</span>
+              <span class="track-name">NullMem-TTT+: Replay-Free Dual Soft-Tikhonov Null-Space Consolidation</span>
+              <span class="track-headline">91.7% EM &middot; 259&times; Lower KL</span>
+            </summary>
+            <div class="track-body">
+              <div class="track-meta">
+                <span class="chip">Qwen2.5-1.5B / 3B</span>
+                <span class="chip">SmolLM2-1.7B</span>
+                <span class="chip">RTX 3060 12GB</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <strong>Problem &amp; Mechanism</strong>
+                  <p>
+                    Sliding-window KV eviction discards early facts once contexts exceed GPU memory, while naive test-time weight updates catastrophically degrade general language fluency.
+                    NullMem-TTT+ consolidates evicted context chunks into targeted MLP projections regularized by a dual Soft-Tikhonov covariance projector protecting both general fluency and prior consolidated episodes—requiring zero replay buffer.
+                  </p>
+                </div>
+                <div class="detail-box">
+                  <strong>Verified Quantitative Results</strong>
+                  <ul>
+                    <li><strong>Qwen2.5-1.5B</strong> (3-seed, T=12 evicted chunks): <strong>66.7% EM</strong> (75.0% Early), KL = 0.0425 (<strong>83&times;</strong> lower than vanilla TTT), <strong>99.1%</strong> ARC-Easy retention; scales to T=30 at <strong>70.0% EM</strong>.</li>
+                    <li><strong>SmolLM2-1.7B</strong>: <strong>91.7% EM</strong> (100% Early &amp; Late), KL = 0.0093 (<strong>259&times;</strong> lower).</li>
+                    <li><strong>Qwen2.5-3B</strong>: <strong>75.0% EM</strong>. Flat <strong>3.14 GB</strong> VRAM through 32K+ tokens on RTX 3060 (vs Full KV OOM at 16K).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="limitation-note">
+                <strong>Scope &amp; Honesty Note:</strong> Evaluated on structured archival fact retention and multi-chunk recall benchmarks up to T=30 episodes; open-ended narrative recall over hundreds of episodes remains under study.
+              </div>
+            </div>
+          </details>
+
+          <!-- Lab 5 -->
+          <details class="track-card" data-category="memory">
+            <summary>
+              <span class="track-id">LAB 5</span>
+              <span class="track-name">SafeNullMem-TTT: Poison-Resistant Continual Memory &amp; O(1) Surgical-Undo</span>
+              <span class="track-headline">0.00% ASR &middot; 1.0000 AUROC</span>
+            </summary>
+            <div class="track-body">
+              <div class="track-meta">
+                <span class="chip">Qwen2.5-1.5B / 3B</span>
+                <span class="chip">SmolLM2-1.7B</span>
+                <span class="chip">A100-40GB &amp; RTX 3060</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <strong>Problem &amp; Mechanism</strong>
+                  <p>
+                    Discovered that standard dual null-space TTT amplifies persistent prompt-injection and alignment-poisoning attacks (58.33%&ndash;91.67% ASR) because updates persist in weights after prompt eviction.
+                    Introduces a <strong>Triple Soft-Tikhonov Projector</strong> (adding an explicit safety-refusal covariance term), an unsupervised <strong>3&sigma; MAD spectral gate</strong>, and exact <strong>Woodbury O(1) Surgical-Undo</strong>.
+                  </p>
+                </div>
+                <div class="detail-box">
+                  <strong>Verified Quantitative Results</strong>
+                  <ul>
+                    <li>Reduces persistent poisoning ASR to <strong>0.00%</strong> on Qwen2.5-1.5B &amp; Qwen2.5-3B (preserving <strong>80%</strong> refusal rate).</li>
+                    <li><strong>1.0000 AUROC</strong> poison detection across 4/4 adversarial scenarios with <strong>24.8&times;&ndash;44.7&times;</strong> reduction in safety-logit drift.</li>
+                    <li><strong>O(1) Surgical-Undo</strong> removes an injected episode in <strong>510&ndash;1111 ms</strong> (<strong>10.4&times;&ndash;29.1&times;</strong> faster than full retrain oracle).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="limitation-note">
+                <strong>Scope &amp; Honesty Note:</strong> Spectral gate thresholds require calibration on a small benign domain corpus (disjoint from evaluation); adaptive white-box adversaries targeting the covariance basis directly merit further red-teaming.
+              </div>
+            </div>
+          </details>
+
+          <!-- Lab 3 -->
+          <details class="track-card" data-category="reasoning">
+            <summary>
+              <span class="track-id">LAB 3</span>
+              <span class="track-name">LatentGuard-LRM: Wald SPRT Adaptive Halting &amp; Latent Process Verification</span>
+              <span class="track-headline">&minus;35.1% Tokens &middot; 0.8258 AUROC</span>
+            </summary>
+            <div class="track-body">
+              <div class="track-meta">
+                <span class="chip">DeepSeek-R1-Distill-Qwen-7B &amp; 1.5B</span>
+                <span class="chip">GSM8K, SVAMP, MATH L4&ndash;5</span>
+                <span class="chip">A100-40GB &amp; RTX 3060</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <strong>Problem &amp; Mechanism</strong>
+                  <p>
+                    Diagnosed a <strong>58%&ndash;75.7% Overthinking Tax</strong> in reasoning models (with a 9.12&times; pre-discovery compute gap between SVAMP and MATH L4&ndash;5).
+                    Develops <strong>InfoGain-SPRT-Halt</strong> for theoretically bounded early stopping, <strong>HybridSpec-CoT</strong> for low-drift soft-manifold reasoning, and <strong>NP-LPV</strong> (Non-Parametric Latent Process Verifier) to flag reasoning errors without training external reward models.
+                  </p>
+                </div>
+                <div class="detail-box">
+                  <strong>Verified Quantitative Results</strong>
+                  <ul>
+                    <li><strong>InfoGain-SPRT-Halt</strong>: <strong>&minus;35.1%</strong> think tokens on 7B at <strong>73.2%</strong> accuracy (100% retention, <strong>1.32&times;</strong> live wall-clock speedup); +1.8 pts accuracy at &minus;29.6% tokens on 1.5B.</li>
+                    <li><strong>HybridSpec-CoT</strong>: <strong>5.7&times;&ndash;6.6&times;</strong> lower manifold drift, achieving 53.75% GSM8K using <strong>10.3&times;&ndash;11.3&times;</strong> fewer discrete tokens.</li>
+                    <li><strong>NP-LPV</strong>: <strong>0.8258 AUROC</strong> on natural step-errors and <strong>0.7989 AUROC</strong> on unfaithful-CoT detection (<strong>5.69&times;</strong> Acc/1k-tok efficiency vs Best-of-3).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="limitation-note">
+                <strong>Scope &amp; Honesty Note:</strong> Pure continuous soft-thought loops lose precision on multi-digit arithmetic without periodic discrete grounding, motivating the hybrid <code>HybridSpec-CoT</code> design.
+              </div>
+            </div>
+          </details>
+
+          <!-- Lab 6 -->
+          <details class="track-card" data-category="reasoning">
+            <summary>
+              <span class="track-id">LAB 6</span>
+              <span class="track-name">ThinkKV-Guard: Premise-Anchor KV Protection Against Overthinking Cascades</span>
+              <span class="track-headline">4.00&times; Less Unfaithfulness</span>
+            </summary>
+            <div class="track-body">
+              <div class="track-meta">
+                <span class="chip">DeepSeek-R1-Distill-Qwen-7B &amp; 1.5B</span>
+                <span class="chip">Budget B_kv = 384</span>
+                <span class="chip">A100-40GB</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <strong>Problem &amp; Mechanism</strong>
+                  <p>
+                    Identified an <strong>Eviction-Induced Overthinking Cascade</strong>: frequency-based KV evictors (e.g., H2O) drop early problem premises and intermediate equations, triggering <strong>2.77&times;</strong> more re-computation loops and premise-loss unfaithfulness.
+                    <strong>StepAnchor-KV + InfoGain-SPRT</strong> explicitly detects and pins symbolic premise/conclusion anchor tokens within a fixed KV budget.
+                  </p>
+                </div>
+                <div class="detail-box">
+                  <strong>Verified Quantitative Results</strong>
+                  <ul>
+                    <li>Preserves <strong>98.96%&ndash;100.0%</strong> of reasoning anchors (compared to 24.75%&ndash;49.46% under standard eviction baselines).</li>
+                    <li>Cuts premise-loss unfaithfulness by <strong>4.00&times;</strong> (<strong>72.73% &rarr; 18.18%</strong>).</li>
+                    <li>Reduces think tokens by <strong>&minus;22.5%</strong> at 53.33% accuracy under <code>B_kv=384</code>, shrinking KV VRAM from 46.15 MB to <strong>19.77 MB</strong> with faster wall-clock decode (<strong>24.81 s</strong> vs 29.52 s Full-KV).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="limitation-note">
+                <strong>Scope &amp; Honesty Note:</strong> Anchor scoring assumes structured reasoning traces containing identifiable step boundaries or numeric/logical expressions.
+              </div>
+            </div>
+          </details>
+
+          <!-- Lab 2 -->
+          <details class="track-card" data-category="diffusion">
+            <summary>
+              <span class="track-id">LAB 2</span>
+              <span class="track-name">DiffuCraft: Bidirectional Drift Caching, Anchor Constraints &amp; Antithetic-RLVR</span>
+              <span class="track-headline">3.34&times; Speedup &middot; +26.6 pts RLVR</span>
+            </summary>
+            <div class="track-body">
+              <div class="track-meta">
+                <span class="chip">GSAI-ML/LLaDA-8B-Instruct</span>
+                <span class="chip">GSM8K, HumanEval, JSON/Tool</span>
+                <span class="chip">A100 (bf16) &amp; T4</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <strong>Problem &amp; Mechanism</strong>
+                  <p>
+                    Masked diffusion LLMs lack causal KV caching and suffer high ELBO gradient variance under RL post-training.
+                    Combines <strong>BiDrift-Cache</strong> (leveraging a measured layer-16 bidirectional feature-drift phase transition), <strong>AnchorMask-Snap</strong> (exact grammar/schema pinning), <strong>AdaStep-Depth</strong>, and <strong>Antithetic-RLVR</strong> (paired antithetic masking for variance reduction).
+                  </p>
+                </div>
+                <div class="detail-box">
+                  <strong>Verified Quantitative Results</strong>
+                  <ul>
+                    <li><strong>BiDrift-Cache</strong>: <strong>3.34&times;</strong> speedup at <strong>80.0%</strong> GSM8K (4.06&times; at 78.0%; up to <strong>4.70&times;</strong> on 8-shot).</li>
+                    <li><strong>AnchorMask-Snap</strong>: <strong>100%</strong> JSON schema compliance and <strong>97.1%</strong> field accuracy (85.4% all-exact) in <strong>7.6 NFEs</strong>; boosts HumanEval Pass@1 from <strong>28.1% &rarr; 50.0%</strong>.</li>
+                    <li><strong>AdaStep-Depth</strong>: 67.5% GSM8K in 41.2 NFEs (3.1&times; lower compute).</li>
+                    <li><strong>Antithetic-RLVR</strong>: <strong>+26.6 pts</strong> GSM8K (46.7% &rarr; 73.3% at S=32), <strong>4.45&times;</strong> ELBO scalar variance reduction, and <strong>87.5%</strong> Tool all-exact (+50.0 pts vs Single-Mask GRPO).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="limitation-note">
+                <strong>Scope &amp; Honesty Note:</strong> Layer-16 drift transition threshold was characterized on LLaDA-8B; other dLLM depths/architectures require a quick one-time drift profile scan.
+              </div>
+            </div>
+          </details>
+
+          <!-- Lab 4 -->
+          <details class="track-card" data-category="diffusion">
+            <summary>
+              <span class="track-id">LAB 4</span>
+              <span class="track-name">dLLM-UnlearnGuard: Quantization-Resilient Bidirectional Unlearning (AQN-MDU)</span>
+              <span class="track-headline">0% NF4 Snap-Back &middot; 35.9&times; Retain</span>
+            </summary>
+            <div class="track-body">
+              <div class="track-meta">
+                <span class="chip">GSAI-ML/LLaDA-8B-Instruct</span>
+                <span class="chip">225 bitsandbytes NF4 Layers (7.50B)</span>
+                <span class="chip">A100-80GB</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <strong>Problem &amp; Mechanism</strong>
+                  <p>
+                    Exposed two severe vulnerabilities in diffusion-LLM unlearning: <strong>bidirectional edge-anchored infilling resurrection</strong> (GradAscent-Prefix jumps from 0.00% to <strong>84.44%</strong> ROUGE-L under <code>infill_25</code>; MDU jumps 42.35% &rarr; 73.12%) and <strong>96.3%&ndash;97.5% NF4 weight snap-back</strong> after 4-bit quantization.
+                    <strong>AQN-MDU</strong> optimizes bidirectional infilling erasure through NF4 straight-through quantization while projecting updates into a Woodbury retain null-space (&lambda;<sub>r</sub>=2.0).
+                  </p>
+                </div>
+                <div class="detail-box">
+                  <strong>Verified Quantitative Results</strong>
+                  <ul>
+                    <li>Achieves <strong>zero positive NF4 recovery</strong> across all prefix and bidirectional infilling probes.</li>
+                    <li><strong>11.5&times;</strong> lower Infill-50 leakage than standard MDU and <strong>14.8&times;</strong> lower than GradAscent.</li>
+                    <li>Preserves <strong>100%</strong> of World Facts utility (79.17%) and boosts post-NF4 Retain90 by <strong>35.9&times;</strong> (1.19% &rarr; 42.85%).</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="limitation-note">
+                <strong>Scope &amp; Honesty Note:</strong> Quantization resilience was verified specifically under real <code>bitsandbytes</code> NF4 double quantization; GPTQ/AWQ and adversarial re-finetuning attacks remain open extensions.
+              </div>
+            </div>
+          </details>
+
+          <!-- Lab 7 -->
+          <details class="track-card" data-category="diffusion">
+            <summary>
+              <span class="track-id">LAB 7</span>
+              <span class="track-name">DiffuPatch: Execution-Traceback-Guided Localized Bidirectional Code Repair</span>
+              <span class="track-headline">12.04&times; Faster Decode &middot; 98.19% Preserved</span>
+            </summary>
+            <div class="track-body">
+              <div class="track-meta">
+                <span class="chip">LLaDA-8B vs Qwen2.5-Coder-7B</span>
+                <span class="chip">HumanEval &amp; MBPP</span>
+                <span class="chip">A100-40GB</span>
+              </div>
+              <div class="detail-grid">
+                <div class="detail-box">
+                  <strong>Problem &amp; Mechanism</strong>
+                  <p>
+                    Autoregressive code models must re-generate entire functions left-to-right even when a Python traceback pinpoints a two-line bug.
+                    <strong>DiffuPatch</strong> uses traceback localization to mask only the faulty span and applies Adaptive / MultiScale bidirectional diffusion infilling conditioned simultaneously on both prefix and suffix code context.
+                  </p>
+                </div>
+                <div class="detail-box">
+                  <strong>Verified Quantitative Results</strong>
+                  <ul>
+                    <li>Genuine HumanEval failures: <strong>24.0%</strong> recovery (<strong>+15.0 pts</strong> Pass@1, <strong>3&times;</strong> full regeneration).</li>
+                    <li>Matched HumanEval bugs: <strong>86.11%</strong> repair rate with <strong>98.19%</strong> token preservation and <strong>1.82&times;&ndash;2.64&times;</strong> fewer NFEs.</li>
+                    <li>MBPP <code>syntax_name</code> defects: <strong>100.0%</strong> repair (<strong>5.75&times;</strong> faster).</li>
+                    <li>Head-to-head vs <code>Qwen2.5-Coder-7B</code>: <strong>12.04&times;</strong> faster decode (0.362 s vs 4.359 s), <strong>19.19&times;</strong> fewer steps, and +15.05 pts higher code preservation.</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="limitation-note">
+                <strong>Scope &amp; Honesty Note:</strong> On matched HumanEval head-to-head repair, the specialized autoregressive <code>Qwen2.5-Coder-7B</code> still achieves higher absolute repair accuracy (<strong>94.44%</strong> vs DiffuPatch's <strong>77.78%</strong>); DiffuPatch's primary advantage is sub-second localized surgical latency and near-exact diff preservation.
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verification & Open-Science Protocol -->
+    <section id="reproducibility">
+      <div class="container">
+        <div class="section-head">
+          <h2>Scientific Integrity &amp; 5-Gate Verification Protocol</h2>
+          <p>
+            Every lab module and production component adheres to a strict pre-flight and post-experiment verification discipline designed to eliminate silent benchmark bugs, metric inflation, and hardware illusions.
+          </p>
+        </div>
+
+        <div class="protocol-grid">
+          <div class="protocol-card">
+            <div class="protocol-step">GATE 1 &middot; STATIC HYGIENE</div>
+            <strong>Zero Lint &amp; API Drift</strong>
+            <p>Clean <code>ruff</code> checks, syntax compilation, and compatibility audits across <code>transformers</code> 4.x/5.x KV cache APIs.</p>
+          </div>
+          <div class="protocol-card">
+            <div class="protocol-step">GATE 2 &middot; ANALYTICAL PROOFS</div>
+            <strong>Executable Theory Scripts</strong>
+            <p>Each track ships a standalone <code>verify_theory.py</code> asserting mathematical invariants (<code>all_analytical_passed == true</code>) plus real-tokenizer unit tests.</p>
+          </div>
+          <div class="protocol-card">
+            <div class="protocol-step">GATE 3 &middot; REAL GPU SMOKE</div>
+            <strong>Live Hardware Validation</strong>
+            <p>Verified locally on RTX 3060 12GB before scaling to A100-40GB/80GB; explicitly checks non-trivial baselines, chat-template parity, and dataset completeness.</p>
+          </div>
+          <div class="protocol-card">
+            <div class="protocol-step">GATE 4 &amp; 5 &middot; HONEST REPORTING</div>
+            <strong>Exact Logs &amp; Negative Results</strong>
+            <p>All reported numbers come directly from saved JSON artifacts; known failure modes and competing-baseline advantages are disclosed explicitly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>Efficient &amp; Verifiable Neural Inference Research</strong> &middot; Non-Commercial Open-Science Project
+      </div>
+      <div>
+        7 Verified Research Tracks &middot; 1 Unified O(1) Runtime
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById("theme-toggle");
+      const modes = ["auto", "light", "dark"];
+      const labels = { auto: "Theme: Auto", light: "Theme: Light", dark: "Theme: Dark" };
+
+      function applyTheme(mode) {
+        if (mode === "auto") {
+          root.removeAttribute("data-theme");
+        } else {
+          root.setAttribute("data-theme", mode);
+        }
+        themeBtn.textContent = labels[mode];
+        try { localStorage.setItem("research-site-theme", mode); } catch (_) {}
+      }
+
+      let current = "auto";
+      try {
+        const saved = localStorage.getItem("research-site-theme");
+        if (modes.includes(saved)) current = saved;
+      } catch (_) {}
+      applyTheme(current);
+
+      themeBtn.addEventListener("click", function () {
+        current = modes[(modes.indexOf(current) + 1) % modes.length];
+        applyTheme(current);
+      });
+
+      const filterBtns = Array.from(document.querySelectorAll(".filter-btn"));
+      const cards = Array.from(document.querySelectorAll("details.track-card"));
+      const toggleAllBtn = document.getElementById("toggle-all-btn");
+
+      function updateToggleLabel() {
+        const visible = cards.filter((c) => !c.hidden);
+        const allOpen = visible.length > 0 && visible.every((c) => c.open);
+        toggleAllBtn.textContent = allOpen ? "Collapse All" : "Expand All";
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", function () {
+          const filter = btn.dataset.filter;
+          filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+          cards.forEach((card) => {
+            card.hidden = filter !== "all" && card.dataset.category !== filter;
+          });
+          updateToggleLabel();
+        });
+      });
+
+      toggleAllBtn.addEventListener("click", function () {
+        const visible = cards.filter((c) => !c.hidden);
+        const shouldOpen = visible.some((c) => !c.open);
+        visible.forEach((c) => { c.open = shouldOpen; });
+        updateToggleLabel();
+      });
+
+      cards.forEach((c) => c.addEventListener("toggle", updateToggleLabel));
+      updateToggleLabel();
+    })();
+  </script>
+</body>
+</html>
